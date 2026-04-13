@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Emmelia Shop</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .admin-section {
+      background: #fff;
+      border-radius: 2rem;
+      padding: 1.5rem;
+      margin: 2rem 0;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+    }
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    label {
+      font-weight: 600;
+      display: block;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.7rem;
+      border-radius: 1rem;
+      border: 1px solid #ffb6c1;
+    }
+    button {
+      background: #ff69b4;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 2rem;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .product-item {
+      border-bottom: 1px solid #f0e6e9;
+      padding: 1rem 0;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>🛍️ Espace Admin Emmelia Shop</h1>
+
+  <div class="admin-section">
+    <h2>➕ Ajouter un produit</h2>
+    <div class="form-group"><input type="text" id="prodName" placeholder="Nom"></div>
+    <div class="form-group"><input type="number" id="prodPrice" placeholder="Prix (€)"></div>
+    <div class="form-group"><select id="prodCat"><option>Sacs</option><option>Talons</option><option>Chaussures</option><option>Vêtements</option><option>Accessoires</option></select></div>
+    <div class="form-group"><textarea id="prodDesc" placeholder="Description"></textarea></div>
+    <div class="form-group"><input type="text" id="prodImg" placeholder="URL image"></div>
+    <button id="addProductBtn">Ajouter</button>
+  </div>
+
+  <div class="admin-section">
+    <h2>📦 Liste des produits</h2>
+    <div id="productsList"></div>
+  </div>
+
+  <div class="admin-section">
+    <h2>🎁 Gérer la promotion</h2>
+    <div class="form-group"><input type="text" id="promoText" placeholder="Texte bannière"></div>
+    <div class="form-group"><input type="text" id="promoMsg" placeholder="Message supplémentaire"></div>
+    <div class="form-group"><label><input type="checkbox" id="promoActive"> Activer la promo</label></div>
+    <button id="updatePromoBtn">Mettre à jour</button>
+  </div>
+
+  <div class="admin-section">
+    <h2>⚙️ Configuration WhatsApp & Facebook</h2>
+    <div class="form-group">
+      <label>Numéros WhatsApp (un par ligne ou séparés par des virgules) :</label>
+      <textarea id="whatsappNumbers" rows="3" placeholder="24104208022&#10;24177499183"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Lien Facebook :</label>
+      <input type="url" id="facebookUrl" placeholder="https://www.facebook.com/...">
+    </div>
+    <button id="updateConfigBtn">Enregistrer</button>
+  </div>
+
+  <div class="admin-section">
+    <h2>📋 Commandes reçues</h2>
+    <div id="ordersList"></div>
+  </div>
+</div>
+<script src="/js/admin.js"></script>
+</body>
+</html>
