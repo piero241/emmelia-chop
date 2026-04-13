@@ -12,14 +12,36 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static('public'));
 
-// Chemins des fichiers data
+// ---------- PROTECTION ADMIN ----------
+const ADMIN_PASSWORD = "Emmelia2025"; // 🔐 Changez ce mot de passe si vous voulez
+
+const protectAdmin = (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader) {
+    res.setHeader('WWW-Authenticate', 'Basic realm="Admin Area"');
+    return res.status(401).send('Authentification requise');
+  }
+  const base64 = authHeader.split(' ')[1];
+  const [username, password] = Buffer.from(base64, 'base64').toString().split(':');
+  if (password === ADMIN_PASSWORD) {
+    return next();
+  }
+  res.setHeader('WWW-Authenticate', 'Basic realm="Admin Area"');
+  res.status(401).send('Mot de passe incorrect');
+};
+
+// Appliquer la protection à la page admin.html
+app.get('/admin.html', protectAdmin, (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'admin.html'));
+});
+
+// ---------- FICHIERS DATA ----------
 const DATA_DIR = path.join(__dirname, 'data');
 const PRODUCTS_FILE = path.join(DATA_DIR, 'products.json');
 const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
 const PROMOTIONS_FILE = path.join(DATA_DIR, 'promotions.json');
 const CONFIG_FILE = path.join(DATA_DIR, 'config.json');
 
-// Initialisation des dossiers et fichiers
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR);
 
 if (!fs.existsSync(PRODUCTS_FILE)) {
@@ -41,11 +63,10 @@ if (!fs.existsSync(CONFIG_FILE)) {
   }));
 }
 
-// Utilitaires
 const readJSON = (file) => JSON.parse(fs.readFileSync(file));
 const writeJSON = (file, data) => fs.writeFileSync(file, JSON.stringify(data, null, 2));
 
-// ---------- API PRODUITS ----------
+// ---------- API PRODUITS (protégées en écriture) ----------
 app.get('/api/products', (req, res) => {
   const products = readJSON(PRODUCTS_FILE);
   res.json(products);
@@ -57,7 +78,7 @@ app.get('/api/products/:id', (req, res) => {
   product ? res.json(product) : res.status(404).json({ error: "Produit non trouvé" });
 });
 
-app.post('/api/products', (req, res) => {
+app.post('/api/products', protectAdmin, (req, res) => {
   const products = readJSON(PRODUCTS_FILE);
   const newProduct = { id: uuidv4(), ...req.body };
   products.push(newProduct);
@@ -65,7 +86,7 @@ app.post('/api/products', (req, res) => {
   res.status(201).json(newProduct);
 });
 
-app.put('/api/products/:id', (req, res) => {
+app.put('/api/products/:id', protectAdmin, (req, res) => {
   let products = readJSON(PRODUCTS_FILE);
   const index = products.findIndex(p => p.id === req.params.id);
   if (index === -1) return res.status(404).json({ error: "Produit non trouvé" });
@@ -74,7 +95,7 @@ app.put('/api/products/:id', (req, res) => {
   res.json(products[index]);
 });
 
-app.delete('/api/products/:id', (req, res) => {
+app.delete('/api/products/:id', protectAdmin, (req, res) => {
   let products = readJSON(PRODUCTS_FILE);
   products = products.filter(p => p.id !== req.params.id);
   writeJSON(PRODUCTS_FILE, products);
@@ -82,7 +103,7 @@ app.delete('/api/products/:id', (req, res) => {
 });
 
 // ---------- API COMMANDES ----------
-app.get('/api/orders', (req, res) => {
+app.get('/api/orders', protectAdmin, (req, res) => {
   const orders = readJSON(ORDERS_FILE);
   res.json(orders);
 });
@@ -95,7 +116,7 @@ app.post('/api/orders', (req, res) => {
   res.status(201).json(newOrder);
 });
 
-app.delete('/api/orders/:id', (req, res) => {
+app.delete('/api/orders/:id', protectAdmin, (req, res) => {
   let orders = readJSON(ORDERS_FILE);
   orders = orders.filter(o => o.id !== req.params.id);
   writeJSON(ORDERS_FILE, orders);
@@ -108,7 +129,7 @@ app.get('/api/promotions', (req, res) => {
   res.json(promo);
 });
 
-app.put('/api/promotions', (req, res) => {
+app.put('/api/promotions', protectAdmin, (req, res) => {
   writeJSON(PROMOTIONS_FILE, req.body);
   res.json(req.body);
 });
@@ -119,7 +140,7 @@ app.get('/api/config', (req, res) => {
   res.json(config);
 });
 
-app.put('/api/config', (req, res) => {
+app.put('/api/config', protectAdmin, (req, res) => {
   writeJSON(CONFIG_FILE, req.body);
   res.json(req.body);
 });
@@ -128,5 +149,5 @@ app.put('/api/config', (req, res) => {
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`✅ Serveur Emmelia Shop lancé sur http://localhost:${PORT}`);
   console.log(`🛍️  Interface client : http://localhost:${PORT}`);
-  console.log(`🔧 Interface admin : http://localhost:${PORT}/admin.html`);
+  console.log(`🔧 Interface admin (protégée) : http://localhost:${PORT}/admin.html`);
 });
